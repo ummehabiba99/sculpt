@@ -1,56 +1,101 @@
-# Welcome to your Expo app 👋
+# Sculpt
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal fitness app that works like a digital personal trainer and nutritionist. Its main
+program, **Lean & Toned**, helps you lose fat, build muscle and stay fit, with 3, 4, 5 or 6
+training days a week. It also has animated exercise guides, tracking, meal plans, hydration,
+steps, goals and reminders. Built with Expo SDK 57 (React Native) and TypeScript.
 
-## Get started
+The app was called REPORA before. The database file, session key and Android package id
+(`com.repora.app`) keep the old name so existing installs update in place and keep their data.
 
-1. Install dependencies
+Everything runs on the device. There is no server, no account service and no paid dependency.
+Data lives in a local SQLite database.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npm start        # scan the QR code with the Expo Go app on your phone
+npm run web      # preview in a browser on this computer
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Checks:
 
-### Other setup steps
+```bash
+npx tsc --noEmit    # typecheck
+npx expo lint       # lint
+npx expo-doctor     # dependency and config health
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Do not run `npm audit fix --force`. It replaces Expo's pinned versions with incompatible ones.
+Use `npx expo install --fix` to repair versions.
 
-## Learn more
+## What is in the app
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Plan setup**: level, goal, days per week, session length, home or gym, equipment, joint
+  limitations and food preference. Generates a 4, 8 or 12 week program with phases, a deload
+  week and progression.
+- **Lean & Toned program**: a split for each number of training days.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+  | Days | Split |
+  | --- | --- |
+  | 3 | Full body A, B, C |
+  | 4 | Upper, Lower, Shoulders & Arms, Glutes & Core |
+  | 5 | Upper, Lower, Conditioning & Core, Shoulders & Arms, Glutes & Core |
+  | 6 | Push, Legs, Pull, Conditioning & Core, Shoulders & Arms, Glutes & Core |
 
-## Join the community
+  Beginners on 6 days get a second conditioning circuit instead of a fifth lifting day. Rep
+  ranges change each 4-week phase (8–12, then 6–10, then 6–8 on the main lifts). HIIT finishers
+  follow upper-body days only. The plan tab switches between 3, 4, 5 and 6 days in one tap and
+  shows the week, the cardio and step targets, and coach tips.
+- **Conditioning circuits**: the workout player runs one set of each exercise in turn, rests
+  between rounds and repeats.
+- **Adaptive coaching**:
+  - Every two weeks the app compares 7-day average weights. Losing more than 1% a week adds
+    150 kcal. Weight and waist flat for three weeks, while more than 1 kg above target, removes
+    150 kcal. The total change stays within ±300 kcal.
+  - If at least two main lifts drop in two sessions in a row, the home screen offers an early
+    deload week.
+  - Optional carb cycling gives training days more calories and rest days fewer, with the same
+    weekly total.
+  - Plans built by older versions show a one-tap rebuild card.
+- **Workout player**: one exercise at a time with an animated demonstration, target reps,
+  weight and rep steppers, rest timer, swap for an alternative, and a summary with new records.
+- **Exercise guides**: start position, steps, form, breathing and common mistakes for 50
+  exercises in English, Hindi and Hinglish.
+- **Progress**: workout consistency, muscle coverage, strength and volume charts, personal records.
+- **Nutrition**: Lean & Toned calorie targets use a deficit sized to body fat (from logged body
+  fat, waist or BMI), 2 g protein per kg and the latest logged weight. A vegetarian, eggetarian
+  or non-veg Indian meal plan is scaled to those targets, and each meal logs in one tap.
+- **Body, water, steps, goals, achievements, reminders** and a PDF progress report.
+- **Trainer notes** on the home screen, built from the user's history.
 
-Join our community of developers creating universal apps.
+## Code map
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Folder | Contents |
+| --- | --- |
+| `src/app` | Screens (Expo Router file-based routes) |
+| `src/components` | Shared UI, charts, the exercise animation |
+| `src/data` | Exercise table, pose animations, exercise text in three languages, foods |
+| `src/domain` | Pure logic: plan generator, progression, stats, nutrition targets, trainer notes |
+| `src/db` | SQLite schema, migrations and queries |
+| `src/i18n` | Interface text in three languages |
+| `src/state` | App state, timers, step sensor, notifications, report |
+
+`src/domain` has no React or Expo imports, so features such as AI recommendations, form analysis,
+wearable sync or trainer accounts can build on it without touching the screens.
+
+## Adding content
+
+- **Exercise**: add a row in `src/data/exercises.ts`, a pose animation in `src/data/poses.ts`,
+  and text in each file under `src/data/text`.
+- **Interface text**: add the key to `src/i18n/en.ts`. TypeScript then reports the missing
+  translation in `hi.ts` and `hinglish.ts`.
+- **Database change**: append a new step to `MIGRATIONS` in `src/db/schema.ts`.
+
+## Known limits
+
+- Accounts are local to one phone. There is no sync, backup or password reset.
+- On Android the step sensor counts only while the app is open. The day's total can be typed in.
+- Reminders need Android or iOS. They are not available in the browser preview.
+- Food values are typical servings and approximate.
